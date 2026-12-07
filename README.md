@@ -1,19 +1,19 @@
 # 🎯 Rolê Certo
 
-Aplicativo móvel brasileiro de descoberta de eventos e cultura local que aproxima turistas, moradores e artistas. O nome une "Rolê" (s>
+Aplicativo móvel brasileiro de descoberta de eventos e cultura local que aproxima turistas, moradores e artistas. O nome une "Rolê" (sair, se descontrair) a "Certo" (local exato do evento, próximo ao usuário).
 
-> **Status do projeto:** MVP em desenvolvimento (prazo de 11 dias). O foco desta entrega é validar o fluxo principal: cadastro de usuá>
+> **Status do projeto:** MVP em desenvolvimento (prazo de 11 dias). O foco desta entrega é validar o fluxo principal: cadastro de usuário e artista, feed de eventos, detalhes e publicação. Funcionalidades como mapa interativo, notificações push e cache offline estão planejadas para versões futuras.
 
 ## 📌 Sobre o Projeto
 
-O Rolê Certo reúne em um só lugar desde um show em barzinho com sertanejo até um festival gospel, feira de artesanato, exposição, pale>
+O Rolê Certo reúne em um só lugar desde um show em barzinho com sertanejo até um festival gospel, feira de artesanato, exposição, palestra, evento de carros ou festival gastronômico — evitando que o usuário precise instalar vários aplicativos.
 
-O público-alvo são turistas de outros estados e moradores dos arredores dos eventos, com foco em bem-estar social e escolha personaliz>
+O público-alvo são turistas de outros estados e moradores dos arredores dos eventos, com foco em bem-estar social e escolha personalizada de entretenimento próximo.
 
 ### 🎯 Diferencial
 
 - **Guia vivo de eventos e cultura local**, não apenas um app de ingressos.
-- **Artistas podem se autoclassificar** (gospel, sertanejo, rock, etc.) e publicar sua agenda, dando visibilidade a quem não aparece e>
+- **Artistas podem se autoclassificar** (gospel, sertanejo, rock, etc.) e publicar sua agenda, dando visibilidade a quem não aparece em grandes plataformas como o Sympla.
 - **Dois perfis distintos**: usuário comum (turista/morador) e artista.
 
 ## 🗂️ Escopo de Conteúdo
@@ -59,11 +59,6 @@ O app cobre cinco categorias principais:
 | Estilo | NativeWind (Tailwind) |
 | Segurança | Row Level Security (Supabase) + expo-secure-store |
 
-![React Native](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Expo](https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
-
 ## 🏗️ Arquitetura
 
 O projeto segue o padrão **Feature-First com MVVM simplificado**, organizado em camadas:
@@ -74,72 +69,9 @@ O projeto segue o padrão **Feature-First com MVVM simplificado**, organizado em
 4. **Transversais** — components, hooks, stores, types, utils, assets e styles.
 
 ### 📁 Estrutura de Pastas
-### 📁 Estrutura de Pastas
-role-certo/
-├── src/
-│   ├── app/                          # Rotas (Expo Router) — arquivos finos
-│   │   ├── _layout.tsx               # Layout raiz (provedores + auth)
-│   │   ├── (auth)/                   # Grupo de rotas não autenticadas
-│   │   │   ├── login.tsx
-│   │   │   └── register/             # Fluxo de cadastro (usuário e artista)
-│   │   ├── (tabs)/                   # Grupo de rotas autenticadas
-│   │   │   ├── _layout.tsx           # Barra de abas
-│   │   │   ├── index.tsx             # Feed de eventos
-│   │   │   ├── publish.tsx           # Publicar evento (artista)
-│   │   │   └── profile.tsx           # Perfil (usuário ou artista)
-│   │   └── event/
-│   │       └── [id].tsx              # Detalhes do evento
-│   │
-│   ├── features/                     # Lógica de negócio (Feature-First)
-│   │   ├── auth/                     # Autenticação e cadastro
-│   │   │   ├── components/
-│   │   │   ├── hooks/
-│   │   │   ├── schemas/
-│   │   │   ├── services/
-│   │   │   ├── stores/
-│   │   │   ├── types/
-│   │   │   └── utils/
-│   │   ├── events/                   # Eventos (feed, detalhes, publicação)
-│   │   │   ├── components/
-│   │   │   ├── hooks/
-│   │   │   ├── services/
-│   │   │   ├── types/
-│   │   │   └── utils/
-│   │   └── profile/                  # Perfil do usuário/artista
-│   │       └── hooks/
-│   │
-│   ├── components/                   # Design System (UI compartilhada)
-│   │   ├── ui/                       # Button, Input, Card, Chip, etc.
-│   │   └── layout/                   # ScreenContainer, Header
-│   │
-│   ├── lib/                          # Configuração de bibliotecas
-│   │   ├── supabase.ts               # Cliente Supabase
-│   │   ├── query-client.ts           # TanStack Query
-│   │   └── secure-store.ts           # expo-secure-store
-│   │
-│   ├── stores/                       # Estado global (Zustand)
-│   │   └── authStore.ts
-│   │
-│   ├── types/                        # Tipos TypeScript globais
-│   │   └── database.ts               # Gerado pelo Supabase CLI
-│   │
-│   ├── utils/                        # Funções puras
-│   │   └── validation.ts
-│   │
-│   ├── assets/                       # Imagens, ícones, fontes
-│   └── styles/                       # Tema global (NativeWind)
-│
-├── supabase/
-│   └── migrations/                   # Scripts SQL (tabelas + RLS)
-│       ├── 001_profiles.sql
-│       ├── 002_artists.sql
-│       └── 003_events.sql
-│
-├── .env                              # Variáveis de ambiente (não commitado)
-├── app.json                          # Configuração do Expo
-├── tsconfig.json                     # Alias @/* → ./src/*
-├── tailwind.config.js                # Configuração do NativeWind
-└── README.md
+
+![Estrutura do projeto](https://github.com/user-attachments/assets/2b56c38f-9fcf-45e0-8a7c-6cee5f74186c)
+
 ## 🚀 Como Rodar o Projeto
 
 ### Pré-requisitos
