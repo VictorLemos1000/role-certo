@@ -48,6 +48,10 @@ O app cobre cinco categorias principais:
 - Integração com IA para status em tempo real.
 
 ## 🛠️ Stack Técnica
+![React Native](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Expo](https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
 
 | Camada | Tecnologia |
 |---|---|
@@ -58,10 +62,6 @@ O app cobre cinco categorias principais:
 | Formulários | React Hook Form + Zod |
 | Estilo | NativeWind (Tailwind) |
 | Segurança | Row Level Security (Supabase) + expo-secure-store |
-![React Native](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Expo](https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
 
 ## 🏗️ Arquitetura
 
