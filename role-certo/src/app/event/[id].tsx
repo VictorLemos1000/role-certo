@@ -1,10 +1,14 @@
 import { View, Text, StyleSheet, ActivityIndicator, ScrollView, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useEvent } from '@/features/events/hooks/useEvent';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: event, isLoading, isError } = useEvent(id);
+  const { session } = useAuth();
+  
+  // Puxando a função de cancelar evento junto com os dados
+  const { data: event, isLoading, isError, cancelEvent } = useEvent(id);
 
   if (isLoading) {
     return (
@@ -25,6 +29,9 @@ export default function EventDetailScreen() {
   const dateFormatted = new Date(event.event_date).toLocaleDateString('pt-BR', {
     weekday: 'long', day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit'
   });
+
+  // Verifica se o usuário logado é o dono do evento
+  const isOwner = session?.user?.id === event?.artist_id;
 
   return (
     <ScrollView style={styles.container}>
@@ -54,6 +61,19 @@ export default function EventDetailScreen() {
         </View>
       )}
 
+      {/* Botão de Cancelar (Só aparece se for o dono do evento e não estiver cancelado) */}
+      {isOwner && event.status !== 'cancelled' && (
+        <TouchableOpacity 
+          style={styles.cancelButton} 
+          onPress={() => cancelEvent.mutate()}
+          disabled={cancelEvent.isPending}
+        >
+          <Text style={styles.cancelButtonText}>
+            {cancelEvent.isPending ? 'Cancelando...' : 'Cancelar Evento'}
+          </Text>
+        </TouchableOpacity>
+      )}
+
       <TouchableOpacity style={styles.button} onPress={() => router.back()}>
         <Text style={styles.buttonText}>Voltar para o Feed</Text>
       </TouchableOpacity>
@@ -73,6 +93,8 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#0f172a', marginBottom: 8 },
   text: { fontSize: 16, color: '#475569', lineHeight: 24 },
   subText: { fontSize: 14, color: '#94a3b8', marginTop: 4 },
+  cancelButton: { backgroundColor: '#fee2e2', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 16 },
+  cancelButtonText: { color: '#ef4444', fontWeight: 'bold', fontSize: 16 },
   button: { backgroundColor: '#e2e8f0', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 16, marginBottom: 40 },
   buttonText: { color: '#0f172a', fontWeight: 'bold', fontSize: 16 },
 });

@@ -1,114 +1,111 @@
-import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert } from 'react-native';
-import { useCreateEvent } from '@/features/events/hooks/useCreateEvent';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView } from 'react-native';
+import { router } from 'expo-router';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useProfile } from '@/features/profile/hooks/useProfile';
 
-const CATEGORIES = ['Música', 'Festa', 'Cultura', 'Feira', 'Especial'];
+export default function ProfileScreen() {
+  const { signOut } = useAuth();
+  const { data: profile, isLoading, isError } = useProfile();
 
-export default function PublishScreen() {
-  const { mutateAsync: createEvent, isPending } = useCreateEvent();
-  
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('');
-  const [venueName, setVenueName] = useState('');
-  const [dateString, setDateString] = useState(''); 
-  const [price, setPrice] = useState('0');
-  const [description, setDescription] = useState('');
-  const [posterUrl, setPosterUrl] = useState(''); // <-- Estado da imagem
+  async function handleLogout() {
+    await signOut();
+    router.replace('/(auth)/login');
+  }
 
-  async function handlePublish() {
-    if (!title || !category || !venueName || !dateString) {
-      Alert.alert('Atenção', 'Preencha todos os campos obrigatórios (*).');
-      return;
-    }
+  if (isLoading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#38bdf8" />
+      </View>
+    );
+  }
 
-    try {
-      const formattedDate = new Date(dateString).toISOString();
-
-      await createEvent({
-        title,
-        category,
-        venue_name: venueName,
-        event_date: formattedDate,
-        price: parseFloat(price) || 0,
-        description,
-        poster_url: posterUrl, // <-- Enviando a imagem
-      });
-      
-      Alert.alert('Sucesso', 'Evento publicado com sucesso!');
-      
-      // Limpa o formulário
-      setTitle('');
-      setCategory('');
-      setVenueName('');
-      setDateString('');
-      setPrice('0');
-      setDescription('');
-      setPosterUrl('');
-      
-    } catch (error: any) {
-      Alert.alert('Erro', error.message);
-    }
+  if (isError || !profile) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.errorText}>Erro ao carregar o perfil.</Text>
+        <TouchableOpacity style={styles.button} onPress={handleLogout}>
+          <Text style={styles.buttonText}>Sair</Text>
+        </TouchableOpacity>
+      </View>
+    );
   }
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.headerTitle}>Publicar Evento</Text>
-
-      <Text style={styles.label}>Título do Evento *</Text>
-      <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder="Ex: Show de Rock" />
-
-      <Text style={styles.label}>Categoria *</Text>
-      <View style={styles.chips}>
-        {CATEGORIES.map((cat) => (
-          <TouchableOpacity
-            key={cat}
-            style={[styles.chip, category === cat && styles.chipActive]}
-            onPress={() => setCategory(cat)}
-          >
-            <Text style={[styles.chipText, category === cat && styles.chipTextActive]}>{cat}</Text>
-          </TouchableOpacity>
-        ))}
+      <View style={styles.header}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>
+            {profile.role === 'artist' ? '🎤' : '👤'}
+          </Text>
+        </View>
+        <Text style={styles.name}>{profile.full_name}</Text>
+        <Text style={styles.role}>
+          {profile.role === 'artist' ? 'Artista' : 'Turista / Morador'}
+        </Text>
+        <Text style={styles.location}>📍 {profile.city} - {profile.state}</Text>
       </View>
 
-      <Text style={styles.label}>Local *</Text>
-      <TextInput style={styles.input} value={venueName} onChangeText={setVenueName} placeholder="Ex: Bar do Zé" />
+      {profile.role === 'user' && (
+        <View style={styles.section}>
+          {profile.interests && profile.interests.length > 0 && (
+            <>
+              <Text style={styles.sectionTitle}>Seus interesses</Text>
+              <View style={styles.chips}>
+                {profile.interests.map((interest, index) => (
+                  <View key={index} style={styles.chip}>
+                    <Text style={styles.chipText}>{interest}</Text>
+                  </View>
+                ))}
+              </View>
+            </>
+          )}
 
-      <Text style={styles.label}>Data e Hora (AAAA-MM-DD HH:MM) *</Text>
-      <TextInput style={styles.input} value={dateString} onChangeText={setDateString} placeholder="Ex: 2026-10-15 21:00" />
+          <TouchableOpacity 
+            style={styles.favoritesButton} 
+            onPress={() => router.push('/favorites')}
+          >
+            <Text style={styles.favoritesButtonText}>❤️ Ver Meus Favoritos</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
-      <Text style={styles.label}>Preço (0 para grátis)</Text>
-      <TextInput style={styles.input} value={price} onChangeText={setPrice} keyboardType="numeric" />
+      {profile.role === 'artist' && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Painel do Artista</Text>
+          <Text style={styles.infoText}>
+            Você já pode publicar seus eventos na aba "Publicar" (➕) e eles aparecerão no feed de todos os usuários!
+          </Text>
+        </View>
+      )}
 
-      <Text style={styles.label}>URL do Pôster (Opcional)</Text>
-      <TextInput 
-        style={styles.input} 
-        value={posterUrl} 
-        onChangeText={setPosterUrl} 
-        placeholder="https://exemplo.com/imagem.jpg" 
-        autoCapitalize="none"
-      />
-
-      <Text style={styles.label}>Descrição</Text>
-      <TextInput style={[styles.input, styles.textarea]} value={description} onChangeText={setDescription} multiline />
-
-      <TouchableOpacity style={styles.button} onPress={handlePublish} disabled={isPending}>
-        <Text style={styles.buttonText}>{isPending ? 'Publicando...' : 'Publicar Evento'}</Text>
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <Text style={styles.logoutText}>Sair da conta</Text>
       </TouchableOpacity>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, backgroundColor: '#f8fafc', flexGrow: 1, paddingTop: 60 },
-  headerTitle: { fontSize: 24, fontWeight: 'bold', color: '#0f172a', marginBottom: 16 },
-  label: { fontSize: 14, fontWeight: 'bold', color: '#0f172a', marginBottom: 4, marginTop: 12 },
-  input: { backgroundColor: '#fff', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#cbd5e1' },
-  textarea: { minHeight: 80, textAlignVertical: 'top' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 20, backgroundColor: '#e2e8f0' },
-  chipActive: { backgroundColor: '#38bdf8' },
+  container: { flexGrow: 1, backgroundColor: '#f8fafc', padding: 24, paddingTop: 60 },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f8fafc' },
+  errorText: { color: '#ef4444', fontSize: 16, marginBottom: 16 },
+  header: { alignItems: 'center', marginBottom: 32, borderBottomWidth: 1, borderColor: '#e2e8f0', paddingBottom: 24 },
+  avatar: { width: 90, height: 90, borderRadius: 45, backgroundColor: '#e0e7ff', justifyContent: 'center', alignItems: 'center', marginBottom: 12 },
+  avatarText: { fontSize: 40 },
+  name: { fontSize: 24, fontWeight: 'bold', color: '#0f172a' },
+  role: { fontSize: 14, color: '#38bdf8', fontWeight: 'bold', marginTop: 4, textTransform: 'uppercase' },
+  location: { fontSize: 14, color: '#64748b', marginTop: 8 },
+  section: { marginBottom: 24 },
+  sectionTitle: { fontSize: 18, fontWeight: 'bold', color: '#0f172a', marginBottom: 12 },
+  infoText: { fontSize: 14, color: '#475569', lineHeight: 22 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
+  chip: { backgroundColor: '#e2e8f0', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 16 },
   chipText: { fontSize: 14, color: '#0f172a' },
-  chipTextActive: { color: '#fff', fontWeight: 'bold' },
-  button: { backgroundColor: '#38bdf8', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 24, marginBottom: 40 },
+  favoritesButton: { backgroundColor: '#38bdf8', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 8 },
+  favoritesButtonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
+  button: { backgroundColor: '#ef4444', borderRadius: 12, paddingVertical: 14, paddingHorizontal: 32 },
   buttonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
+  logoutButton: { backgroundColor: '#fee2e2', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 'auto', marginBottom: 24 },
+  logoutText: { color: '#ef4444', fontWeight: 'bold', fontSize: 16 },
 });
