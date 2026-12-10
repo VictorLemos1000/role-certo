@@ -1,5 +1,5 @@
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
@@ -50,9 +50,27 @@ export default function LoginScreen() {
         <Text style={styles.buttonText}>{loading ? 'Entrando...' : 'ENTRAR'}</Text>
       </TouchableOpacity>
 
-      <Link href="/(auth)/register" style={styles.link}>
-        <Text style={styles.linkText}>Criar conta</Text>
-      </Link>
+      {/* Botão de Esqueci minha senha */}
+      <TouchableOpacity 
+        style={styles.forgotButton} 
+        onPress={() => router.push('/(auth)/forgot-password')}
+      >
+        <Text style={styles.forgotText}>Esqueci minha senha</Text>
+      </TouchableOpacity>
+
+      <View style={styles.dividerContainer}>
+        <Text style={styles.dividerText}>───────── ou ─────────</Text>
+      </View>
+
+      {/* Botão de Criar Conta */}
+      <TouchableOpacity style={styles.secondaryButton} onPress={() => router.push('/(auth)/register')}>
+        <Text style={styles.secondaryButtonText}>Criar conta</Text>
+      </TouchableOpacity>
+      
+      {/* Link para Artistas */}
+      <TouchableOpacity onPress={() => router.push('/(auth)/register/artist/step1')}>
+        <Text style={styles.artistLink}>Sou artista →</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -64,6 +82,15 @@ const styles = StyleSheet.create({
   input: { backgroundColor: '#fff', borderRadius: 12, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: '#cbd5e1' },
   button: { backgroundColor: '#38bdf8', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 8 },
   buttonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
-  link: { marginTop: 16, alignItems: 'center' },
-  linkText: { color: '#38bdf8', fontSize: 14 },
+  
+  forgotButton: { marginTop: 12, alignItems: 'center', marginBottom: 16 },
+  forgotText: { color: '#64748b', fontSize: 14, textDecorationLine: 'underline' },
+  
+  dividerContainer: { alignItems: 'center', marginBottom: 16 },
+  dividerText: { color: '#94a3b8', fontSize: 12 },
+  
+  secondaryButton: { backgroundColor: '#e2e8f0', borderRadius: 12, padding: 16, alignItems: 'center', marginBottom: 16 },
+  secondaryButtonText: { color: '#0f172a', fontWeight: 'bold', fontSize: 16 },
+  
+  artistLink: { color: '#38bdf8', fontSize: 14, textAlign: 'center', fontWeight: 'bold' },
 });
